@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Song Guesser: twenty one pilots</title>
-<meta name="description" content="Name the twenty one pilots song from 0.3 seconds. Songs you have played don't come back.">
+<title>Song Guesser</title>
+<meta name="description" content="Name the song from 0.3 seconds: twenty one pilots, Imagine Dragons, Taylor Swift, Nothing But Thieves, Coldplay, BTS, alternative rock or all of them mixed.">
 <meta name="theme-color" content="#0e0b0b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23130f0f'/%3E%3Cpath d='M6 13h4v6H6zM14 6h4v20h-4zM22 11h4v10h-4z' fill='%23ea4535'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23130f0f'/%3E%3Cpath d='M6 13h4v6H6zM14 6h4v20h-4zM22 11h4v10h-4z' fill='%23efe9e6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,19 +18,34 @@
   <symbol id="c3" viewBox="0 0 40 40"><g clip-path="url(#disc)"><path d="M-40 40l40-40M-33 40l40-40M-26 40l40-40M-19 40l40-40M-12 40l40-40M-5 40l40-40M2 40l40-40M9 40l40-40M16 40l40-40M23 40l40-40M30 40l40-40M37 40l40-40" fill="none" stroke="currentColor" stroke-width="2.6"/></g><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
   <symbol id="c4" viewBox="0 0 40 40"><g clip-path="url(#disc)"><path d="M8 0v40M0 8h40M14 0v40M0 14h40M20 0v40M0 20h40M26 0v40M0 26h40M32 0v40M0 32h40" fill="none" stroke="currentColor" stroke-width="1.8"/></g><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
   <symbol id="c5" viewBox="0 0 40 40"><g clip-path="url(#disc)"><path d="M0 3l5-5l5 5l5-5l5 5l5-5l5 5l5-5l5 5M0 9l5-5l5 5l5-5l5 5l5-5l5 5l5-5l5 5M0 15l5-5l5 5l5-5l5 5l5-5l5 5l5-5l5 5M0 21l5-5l5 5l5-5l5 5l5-5l5 5l5-5l5 5M0 27l5-5l5 5l5-5l5 5l5-5l5 5l5-5l5 5M0 33l5-5l5 5l5-5l5 5l5-5l5 5l5-5l5 5M0 39l5-5l5 5l5-5l5 5l5-5l5 5l5-5l5 5M0 45l5-5l5 5l5-5l5 5l5-5l5 5l5-5l5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></g><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+  <symbol id="bg-twenty-one-pilots" viewBox="0 0 600 600"><use href="#c0" x="400" y="0" width="190" height="190"/><use href="#c3" x="200" y="0" width="190" height="190"/><use href="#c5" x="400" y="200" width="190" height="190"/></symbol>
+  <symbol id="bg-imagine-dragons" viewBox="0 0 600 600"><circle cx="600" cy="0" r="120" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="600" cy="0" r="145" fill="none" stroke="currentColor" stroke-width="2"/><path d="M600 170L600 460M588 170L556 618M576 168L535 455M564 166L468 606M552 163L470 441M541 159L383 581M529 155L409 418M519 149L303 544M508 143L351 387M498 136L228 496M489 128L299 348M480 120L162 438M472 111L252 301M464 102L104 372M457 92L213 249M451 81L56 297M445 71L182 191M441 59L19 217M437 48L159 130M434 36L-6 132M432 24L145 65M430 12L-18 44M430 0L140 0" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="bg-taylor-swift" viewBox="0 0 600 600"><path d="M470 46Q480 110 544 120Q480 130 470 194Q460 130 396 120Q460 110 470 46zM300 40Q304 66 330 70Q304 74 300 100Q296 74 270 70Q296 66 300 40zM560 250Q566 284 600 290Q566 296 560 330Q554 296 520 290Q554 284 560 250zM365 189Q371 229 411 235Q371 241 365 281Q359 241 319 235Q359 229 365 189zM200 142Q203 157 218 160Q203 163 200 178Q197 163 182 160Q197 157 200 142zM480 358Q483 377 502 380Q483 383 480 402Q477 383 458 380Q477 377 480 358zM240 286Q243 307 264 310Q243 313 240 334Q237 313 216 310Q237 307 240 286zM590 164Q592 178 606 180Q592 182 590 196Q588 182 574 180Q588 178 590 164zM400 16Q402 28 414 30Q402 32 400 44Q398 32 386 30Q398 28 400 16zM560 6Q563 27 584 30Q563 33 560 54Q557 33 536 30Q557 27 560 6zM330 366Q332 378 344 380Q332 382 330 394Q328 382 316 380Q328 378 330 366zM120 48Q122 58 132 60Q122 62 120 72Q118 62 108 60Q118 58 120 48z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="bg-nothing-but-thieves" viewBox="0 0 600 600"><path d="M100 420V300h40V220h30V330h50V160h34V110h26V250h44V190h30V290h52V70h36V140h28V230h50V180h40V280h40V420" fill="none" stroke="currentColor" stroke-width="2"/><path d="M178 270h18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M178 250h18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M236 220h14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M236 200h14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M266 150h10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M266 170h10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M350 230h16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M438 120h20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M438 140h20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M438 160h20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M474 190h14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M556 220h18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M556 240h18" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="bg-coldplay" viewBox="0 0 600 600"><circle cx="430" cy="170" r="92" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="430" cy="170" rx="150" ry="34" transform="rotate(-22 430 170)" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="430" cy="170" rx="172" ry="42" transform="rotate(-22 430 170)" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="430" cy="170" rx="196" ry="50" transform="rotate(-22 430 170)" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="180" cy="90" r="26" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="250" cy="330" r="44" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="250" cy="330" rx="74" ry="15" transform="rotate(16 250 330)" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="545" cy="370" r="16" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="bg-bts" viewBox="0 0 600 600"><path d="M0 70q50 -34 100 0t100 0q50 -34 100 0t100 0q50 -34 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 104q50 -32 100 0t100 0q50 -32 100 0t100 0q50 -32 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 138q50 -30 100 0t100 0q50 -30 100 0t100 0q50 -30 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 172q50 -28 100 0t100 0q50 -28 100 0t100 0q50 -28 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 206q50 -26 100 0t100 0q50 -26 100 0t100 0q50 -26 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 240q50 -24 100 0t100 0q50 -24 100 0t100 0q50 -24 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 274q50 -22 100 0t100 0q50 -22 100 0t100 0q50 -22 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 308q50 -20 100 0t100 0q50 -20 100 0t100 0q50 -20 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 342q50 -18 100 0t100 0q50 -18 100 0t100 0q50 -18 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 376q50 -16 100 0t100 0q50 -16 100 0t100 0q50 -16 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 410q50 -14 100 0t100 0q50 -14 100 0t100 0q50 -14 100 0t100 0" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="bg-alternative-rock" viewBox="0 0 600 600"><path d="M-20 60L640 10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-20 106L640 56" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-20 198L640 148" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-20 244L640 194" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-20 290L640 240" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-20 152Q310 73 640 102" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-20 152Q310 97 640 102" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-20 152Q310 127 640 102" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-20 152Q310 157 640 102" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-20 152Q310 181 640 102" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="bg-mixed" viewBox="0 0 600 600"><circle cx="430" cy="170" r="30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="66" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="102" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="138" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="174" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="210" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="246" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="282" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="318" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="354" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="430" cy="170" r="390" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
+<div id="backdrop" aria-hidden="true"></div>
 <header>
-  <h1><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#c0"/></svg>Song Guesser</h1>
+  <h1><span id="logo"></span>Song Guesser</h1>
   <nav aria-label="Menu">
-    <button data-mode="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Daily</button>
-    <button data-mode="endless"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-3-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1 6-4s4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1-6-4z"/></svg>Endless</button>
-    <button id="openSongs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 12h11M4 18h7M19 6v11M19 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg>Your songs</button>
-    <button id="openHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5v.5"/></svg>How to play</button>
+    <span id="pill" aria-hidden="true"></span>
+    <button data-view="bands"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>Bands</button>
+    <button data-view="game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 1.2 1.3 2 2.4 1.3l11.3-7.4c.9-.6.9-2 0-2.6L9.4 3.3C8.300 2.600 7 3.400 7 4.600z"/></svg>Play</button>
+    <button data-view="songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3.300 10 5.300a1.500 1.500 0 0 0-1.200 1.500v8.600a4 4 0 1 0 2.200 3.600V9.800l8-1.600v5.200a4 4 0 1 0 2.200 3.600V4.300A1 1 0 0 0 20 3.300z"/></svg>Songs</button>
+    <button id="openHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4.600c2.100 0 3.800 1.400 3.800 3.400 0 1.500-.9 2.300-1.700 2.900-.7.500-1 .8-1 1.400a1.100 1.100 0 0 1-2.200 0c0-1.700 1-2.500 1.900-3.100.6-.5.8-.7.8-1.200 0-.7-.7-1.200-1.600-1.200-.8 0-1.400.4-1.700 1.100a1.100 1.100 0 0 1-2-.8c.6-1.600 2-2.500 3.700-2.500zm0 9.600a1.350 1.350 0 1 1 0 2.700 1.350 1.350 0 0 1 0-2.700z"/></svg>Help</button>
   </nav>
 </header>
 
 <main>
   <p id="storageWarning" class="warning" hidden>This browser is blocking storage, so songs you play won't be remembered after you close the page.</p>
+  <div id="strip" class="strip" role="group" aria-label="Band"></div>
+  <section id="bandsView" aria-labelledby="bandsTitle" hidden>
+    <h2 id="bandsTitle">Pick a band</h2>
+    <div id="bandList" class="bands"></div>
+  </section>
   <div id="gameView">
     <div id="game">
       <section class="player" aria-label="Player">
@@ -73,19 +88,19 @@
   </section>
 </main>
 
-<footer>Fan project, not affiliated with the band. 30-second previews from Apple Music. No cookies or tracking: your history stays in this browser.</footer>
+<footer>Fan project, not affiliated with any of the artists. 30-second previews from Apple Music. No cookies or tracking: your history stays in this browser.</footer>
 
 <dialog id="help" aria-labelledby="helpTitle">
-  <div class="dialog-head"><h2 id="helpTitle">How to play</h2><button data-close>Close</button></div>
-  <p>Play the clip and name the twenty one pilots song. You have six tries, and every wrong guess or skip gives you more of it: 0.3, 1, 2, 4, 10, then 15 seconds.</p>
+  <div class="dialog-head"><h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2><button data-close>Close</button></div>
+  <p>Play the clip and name the song. You have six tries, and every wrong guess or skip gives you more of it: 0.3, 1, 2, 4, 10, then 15 seconds.</p>
   <ul class="key">
     <li><i class="sq right"></i>Correct</li>
     <li><i class="sq album"></i>Wrong song, right album</li>
+    <li><i class="sq artist"></i>Wrong album, right artist (in Alternative Rock and Mixed)</li>
     <li><i class="sq wrong"></i>Wrong</li>
     <li><i class="sq skip"></i>Skipped</li>
   </ul>
-  <p><strong>Songs don't repeat.</strong> Once you finish a song, in Daily or Endless, it leaves the pile until you have played them all. If you leave halfway through, you pick up at the same clip.</p>
-  <p><strong>Daily</strong> changes at midnight and is the same for everyone, unless you have already played that song. Then you get a different one.</p>
+  <p><strong>Songs don't repeat.</strong> Once you finish a song, it leaves the pile until you have played them all. A song you play in Mixed counts for its band too. Leave halfway through and you pick up at the same clip.</p>
   <p class="keys">Space plays the clip when you aren't typing.</p>
 </dialog>
 
