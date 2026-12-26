@@ -1,7 +1,9 @@
 # Song Guesser
 
-Guess the song from 0.3 seconds. Pick twenty one pilots, Imagine Dragons, Taylor Swift, Nothing But Thieves, Coldplay, BTS, an alternative rock playlist, or all of them mixed. Songs you've played don't come back until you've played them all.
+Guess the song from 0.3 seconds. Pick an artist, a playlist, a decade, a year or a genre, or put together your own mix. Songs you've played don't come back until you've played them all. Greek songs can be searched in Greek or greeklish. The Stats page shows how you're doing, and progress can be reset there.
 
-Open `index.html` to play. There is no build step. To refresh the song list, run `node update-songs.mjs`.
+After each song there is a bonus round: pick the next line of the lyrics. The clip can also be played without the vocals: Spleeter by Deezer (MIT) runs in the browser through ONNX Runtime Web (MIT), from the `vocals` folder. Opened as a file, the page takes that folder from the published site.
 
-Unofficial fan project, not affiliated with any of the artists. Song previews and artwork are streamed from Apple and belong to their owners. The Archivo font is under the SIL Open Font License (`fonts/LICENSE.txt`).
+Open `index.html` to play. There is no build step. To refresh the song list, run `node update-songs.mjs`, which reads the playlists again. The Greek playlists are listed in `greek-playlists.json`.
+
+Unofficial fan project, not affiliated with any of the artists. Song previews and artwork are streamed from Apple and belong to their owners. Lyrics are looked up on LRCLIB while you play and aren't stored. The Archivo font is under the SIL Open Font License (`fonts/LICENSE.txt`).
