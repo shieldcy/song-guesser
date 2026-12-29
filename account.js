@@ -26,6 +26,7 @@ function merge(base, mine, theirs) {
     log: log.sort((a, b) => (a.t ?? 0) - (b.t ?? 0)).slice(-LOG_LIMIT),
     mix: newer(base.mix, mine.mix, theirs.mix),
     sound: newer(base.sound, mine.sound, theirs.sound),
+    facts: newer(base.facts, mine.facts, theirs.facts),
     bonus: { right: theirs.bonus.right + mine.bonus.right - base.bonus.right, total: theirs.bonus.total + mine.bonus.total - base.bonus.total },
     band: mine.band ?? theirs.band,
     seenHelp: mine.seenHelp || theirs.seenHelp,

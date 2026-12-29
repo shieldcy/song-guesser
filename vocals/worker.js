@@ -7,6 +7,15 @@ const here = new URL('.', import.meta.url).href;
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = here;
 
+// The runtime reserves 4 GB of memory before it starts. Safari refuses that on many iPads and iPhones, and a tenth is plenty.
+const Memory = WebAssembly.Memory;
+WebAssembly.Memory = function (wanted) {
+  for (const megabytes of [1024, 512, 384]) {
+    try { return new Memory({ ...wanted, maximum: Math.min(wanted.maximum ?? 65536, megabytes * 16) }); } catch { /* try a smaller one */ }
+  }
+  return new Memory({ ...wanted, maximum: 256 * 16 });
+};
+
 const N = 4096, HOP = 1024, BINS = 1024, SPAN = 512; // the sizes the model was trained on
 const cos = new Float64Array(N / 2), sin = new Float64Array(N / 2), win = new Float64Array(N), flip = new Uint16Array(N);
 for (let i = 0; i < N / 2; i++) { cos[i] = Math.cos(2 * Math.PI * i / N); sin[i] = Math.sin(2 * Math.PI * i / N); }
@@ -23,23 +32,40 @@ function fft(re, im) {
   }
 }
 
+// Kept in the browser after the first time. The page hears how far the download is.
+const sizes = { 'ort-wasm-simd-threaded.wasm': 14848852, 'vocals.fp16.onnx': 19681017 }, got = {};
+async function file(name) {
+  const url = here + name, store = await globalThis.caches?.open('vocals-1').catch(() => null);
+  const kept = await store?.match(url).catch(() => null);
+  if (kept) { const data = await kept.arrayBuffer(); if (data.byteLength === sizes[name]) return data; }
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(res.status);
+  const data = new Uint8Array(sizes[name]), reader = res.body.getReader();
+  let at = 0;
+  for (let part; !(part = await reader.read()).done; at += part.value.length) {
+    data.set(part.value, at);
+    got[name] = at + part.value.length;
+    postMessage({ progress: Object.values(got).reduce((a, b) => a + b) / Object.values(sizes).reduce((a, b) => a + b) });
+  }
+  if (at !== sizes[name]) throw new Error('Incomplete');
+  await store?.put(url, new Response(data)).catch(() => {});
+  return data.buffer;
+}
+
 let session;
 async function model() {
-  const url = `${here}vocals.fp16.onnx`;
-  const store = await globalThis.caches?.open('vocals-1').catch(() => null);
-  let res = await store?.match(url);
-  if (!res) {
-    res = await fetch(url);
-    if (!res.ok) throw new Error(res.status);
-    await store?.put(url, res.clone()).catch(() => {});
-  }
-  return ort.InferenceSession.create(new Uint8Array(await res.arrayBuffer()));
+  const [runtime, net] = await Promise.all(Object.keys(sizes).map(file));
+  ort.env.wasm.wasmBinary = runtime;
+  postMessage({ working: true });
+  return ort.InferenceSession.create(new Uint8Array(net), { enableCpuMemArena: false, enableMemPattern: false });
 }
 
 async function instrumental(left, right) {
   session ??= model();
   session.catch(() => { session = null; });
-  const net = await session, length = left.length, frames = Math.ceil(length / HOP) + 1;
+  const net = await session;
+  postMessage({ working: true });
+  const length = left.length, frames = Math.ceil(length / HOP) + 1;
   const out = [new Float32Array(length), new Float32Array(length)];
   const re = new Float64Array(N), im = new Float64Array(N);
   // Both channels go through one transform: left as the real part, right as the imaginary part.

@@ -219,34 +219,54 @@ form.sheet { position: fixed; z-index: 20; inset: var(--top, 0) 0 auto; height: 
 .sheet #closeSearch { display: block; min-height: 58px; padding: 0 10px; background: none; color: var(--accent); }
 .sheet #options { position: static; grid-column: 1 / -1; min-height: 0; max-height: none; padding: 0 0 20px; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; animation: none; }
 .sheet #options li { min-height: 54px; }
-.sheet .actions { display: none; }
+.sheet .actions, .sheet .hint { display: none; }
 .actions { display: flex; gap: 10px; margin-top: 10px; }
 .actions button { flex: 1; }
 
-.result { display: grid; grid-template-columns: 148px 1fr; gap: 6px 22px; margin-top: 28px; align-items: center; align-content: start; animation: rise .6s var(--ease); }
+.result { display: grid; grid-template-columns: 148px 1fr; gap: 6px 22px; align-items: center; align-content: start; animation: rise .6s var(--ease); }
 .result img { width: 148px; height: 148px; border-radius: 26px; background: var(--solid); box-shadow: 0 14px 40px rgb(0 0 0 / .45); }
 .result h2, .empty h2 { font-size: clamp(26px, 6vw, 38px); overflow-wrap: anywhere; text-wrap: balance; }
 .result .verdict { font-weight: 700; margin-bottom: 6px; color: var(--accent); }
 .result h2 + p { margin-top: 6px; color: var(--dim); }
-.result .extra { grid-column: 1 / -1; margin-top: 14px; }
+.result .extra { display: grid; gap: 10px; grid-column: 1 / -1; margin-top: 14px; }
+.result .row > * { flex: 1 1 0; padding: 0 10px; }
+.result .row #lyrics { flex: 1.4 1 0; white-space: nowrap; }
+.row a.button { border-radius: 18px; background: var(--surface-2); text-decoration: none; white-space: nowrap; }
+/* After the round the answer comes first and the player steps back. */
+.done .player { margin-top: 22px; }
+.done canvas { height: 84px; }
+dialog.wide { width: min(920px, calc(100vw - 24px)); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 .row > * { flex: 1 1 auto; }
 .row a { display: grid; place-items: center; min-height: 52px; padding: 0 14px; font-weight: 700; color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.video { aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #000; }
+.video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+.facts li { box-sizing: border-box; height: 30px; padding: 0 12px; line-height: 30px; border-radius: 999px; background: var(--surface-2); color: var(--dim); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.facts .edit { margin-left: auto; padding: 0; background: none; }
+.facts button { position: relative; display: grid; place-items: center; height: 100%; min-height: 0; padding: 0 12px; border-radius: 999px; color: var(--dim); }
+.facts button::after { content: ''; position: absolute; inset: -8px; } /* easier to tap */
+.facts svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (hover: hover) { .facts button:hover { color: var(--text); } }
+.toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 8px; font-size: 16px; }
+.toggle i { flex: none; width: 48px; height: 28px; border-radius: 999px; background: rgb(255 255 255 / .16); transition: background-color .25s; }
+.toggle i::after { content: ''; display: block; width: 22px; height: 22px; margin: 3px; border-radius: 50%; background: #fff; transition: transform .3s var(--ease); }
+.toggle[aria-checked=true] i { background: var(--right); }
+.toggle[aria-checked=true] i::after { transform: translateX(20px); }
+.hint { margin-top: 10px; }
+.hint button { width: 100%; }
+.hint p { margin: 0; padding: 14px 18px; border-radius: 18px; background: var(--surface); color: var(--dim); animation: rise .4s var(--ease); }
+.hint b { color: var(--text); }
 .note { margin-top: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
 /* Bonus round */
-.bonus { grid-column: 1 / -1; margin-top: 22px; padding: 22px; border-radius: 28px; background: var(--surface); }
-.bonus h3 { font-size: 18px; margin-bottom: 10px; }
-.bonus p { color: var(--dim); }
 blockquote { margin: 0 0 12px; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
 .answers { display: grid; gap: 8px; margin-top: 14px; }
-.answers.short { grid-template-columns: repeat(4, 1fr); }
 .answers button { padding: 10px 18px; font-weight: 600; line-height: 1.3; text-align: left; }
-.answers.short button { padding: 10px 4px; text-align: center; }
 .answers button:disabled { opacity: .5; }
 .answers .right:disabled { opacity: 1; background: var(--right); color: var(--black); }
 .answers .wrong:disabled { opacity: 1; background: var(--wrong); color: var(--black); }
-.bonus .score { margin: 16px 0 12px; color: var(--text); animation: rise .4s var(--ease); }
-.bonus .solid { width: 100%; }
+.score { margin: 16px 0 12px; color: var(--text); animation: rise .4s var(--ease); }
+#windowBody .solid { width: 100%; }
 .empty { max-width: 560px; padding: 24px 0; }
 .empty p { margin: 12px 0 20px; }
 
@@ -367,15 +387,19 @@ button.quiet { background: none; color: var(--dim); }
   .bands.plain .cover svg { width: 32px; }
   .choices { margin-bottom: 10px; }
   .choices #current, .tools { flex: 1 0 100%; }
-  .bonus { padding: 18px 16px; }
   .player { padding: 18px 16px; border-radius: 28px; }
   canvas { height: 84px; }
   .tries { margin-top: 14px; }
   .tries svg { width: min(38px, 80%); }
   .transport { margin-top: 16px; gap: 16px; }
+  .facts { gap: 5px; margin-bottom: 14px; }
+  .facts li { height: 26px; padding: 0 9px; line-height: 26px; font-size: 12px; }
+  .facts button { padding: 0 9px; }
+  .facts span { display: none; }
   #play { width: 64px; height: 64px; }
   form { margin-top: 14px; }
-  .result { grid-template-columns: 104px 1fr; gap: 6px 16px; margin-top: 22px; }
+  .result { grid-template-columns: 104px 1fr; gap: 6px 16px; }
+  .result .row #lyrics { flex: 1 0 100%; }
   .result img { width: 104px; height: 104px; border-radius: 20px; }
   dialog { margin-bottom: 12px; }
 }

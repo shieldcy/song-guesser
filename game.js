@@ -1,5 +1,5 @@
 'use strict';
-const CLIPS = [0.3, 1, 2, 4, 10, 15];
+const CLIPS = [0.5, 1, 2, 4, 8, 15];
 const TRIES = CLIPS.length;
 const BARS = 14;
 const KEY = 'never-twice';
@@ -55,9 +55,10 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/&/g, 'and').replace(
    log:    every finished round, kept when the pile is reset, used for stats
    all:    artists switched to every song (true) or the popular ones (false)
    mix:    what the player put in Your mix
-   bonus:  score of the bonus rounds */
+   bonus:  score of Finish the lyrics
+   facts:  what is shown about a song while guessing: all for the whole app, bands for the ones set differently */
 
-const blank = () => ({ played: {}, log: [], rounds: {}, all: {}, mix: { sources: [], years: [], genres: [], out: [] }, sound: 'original', bonus: { right: 0, total: 0 }, band: null, seenHelp: false });
+const blank = () => ({ played: {}, log: [], rounds: {}, all: {}, mix: { sources: [], years: [], genres: [], out: [] }, sound: 'original', bonus: { right: 0, total: 0 }, facts: { all: {}, bands: {} }, band: null, seenHelp: false });
 let canStore = true;
 function read() {
   try {
@@ -74,6 +75,7 @@ function clean({ daily, endless, mode, ...saved }) {
     if (!s.rounds[band]) delete s.rounds[band];
   }
   for (const group of ['sources', 'years', 'genres', 'out']) s.mix[group] = (s.mix[group] ?? []).filter(id => bandOf.has(id));
+  s.facts = { all: { ...s.facts?.all }, bands: { ...s.facts?.bands } };
   if (s.sound !== 'quiet') s.sound = 'original';
   if (!bandOf.has(s.band)) s.band = null;
   return s;
@@ -85,9 +87,16 @@ function save() {
   document.dispatchEvent(new Event('saved'));
 }
 let state = read();
-// The page died while taking vocals out last time: go back to the original sound.
-const BUSY = `${KEY}-vocals`;
-try { if (localStorage.getItem(BUSY)) { state.sound = 'original'; localStorage.removeItem(BUSY); } } catch { /* storage is blocked */ }
+// Marks that the vocals model is running. Still there on the next visit: the device ran out of memory, so that visit does without it,
+// and after a second time so do all the others.
+const BUSY = `${KEY}-vocals`, CRASHES = `${KEY}-vocals-crashes`;
+let noModel = false;
+try {
+  if (localStorage.getItem(BUSY)) { localStorage.setItem(CRASHES, +localStorage.getItem(CRASHES) + 1); localStorage.removeItem(BUSY); noModel = true; }
+  if (+localStorage.getItem(CRASHES) > 1) noModel = true;
+} catch { /* storage is blocked */ }
+const busy = on => { try { on ? localStorage.setItem(BUSY, '1') : localStorage.removeItem(BUSY); } catch { /* storage is blocked */ } };
+addEventListener('pagehide', () => busy(false)); // left on purpose, not a crash
 
 /* ---------- Choosing songs ---------- */
 
@@ -223,7 +232,7 @@ function paint(band) {
 }
 
 /* ---------- Audio ----------
-   Clips are cut from decoded samples, so 0.3 s really is 0.3 s. */
+   Clips are cut from decoded samples, so 0.5 s really is 0.5 s. */
 
 let ctx, source, clip = null, clipId = null, clipSound = null, startedAt = 0, frame = 0, failed = false;
 const cache = new Map();
@@ -243,7 +252,8 @@ function lookup(query) {
 
 async function fetchClip(song) {
   const get = async url => {
-    const res = await fetch(url);
+    // A download that was cut off while the page was in the background never answers.
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error(res.status);
     return res.arrayBuffer();
   };
@@ -279,43 +289,79 @@ function toBuffer(channels, sampleRate) {
   return buffer;
 }
 
-// The clip in the chosen sound.
-function inSound(loaded, sound) {
-  if (sound === 'original') return loaded;
-  // Tried again next time if it failed.
-  loaded.quiet ??= quieter(loaded).then(clip => { if (clip.same) delete loaded.quiet; return clip; });
-  return loaded.quiet;
-}
-
 // Taking the vocals out. The page can also be opened as a plain file, which isn't allowed to load the model
 // from its own folder, so then it comes from the website.
 const VOCALS = new URL('vocals/', location.protocol === 'file:' ? 'https://shieldcy.github.io/song-guesser/' : location.href).href;
-let worker, removedOnce = false;
+const PATIENCE = 25000; // no sign of life for this long means it hangs
+let worker = null, modelFails = 0;
 const jobs = new Map();
+
 function startWorker() {
-  return worker ??= new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(new Blob([`import '${VOCALS}worker.js';`], { type: 'text/javascript' }));
-    const w = new Worker(url, { type: 'module' });
-    w.onmessage = ({ data }) => {
-      if (data.ready) { URL.revokeObjectURL(url); return resolve(w); }
-      const job = jobs.get(data.id);
-      jobs.delete(data.id);
-      data.error ? job.reject(new Error(data.error)) : job.resolve(data.channels);
-    };
-    w.onerror = e => { e.preventDefault(); worker = null; const error = new Error('No worker'); reject(error); for (const job of jobs.values()) job.reject(error); jobs.clear(); };
-  });
+  if (worker) return worker;
+  const url = URL.createObjectURL(new Blob([`import '${VOCALS}worker.js';`], { type: 'text/javascript' }));
+  const w = new Worker(url, { type: 'module' });
+  let timer = 0;
+  worker = { post: (...message) => { listen(); w.postMessage(...message); }, fail };
+  function fail(error) {
+    clearTimeout(timer);
+    w.terminate();
+    URL.revokeObjectURL(url);
+    if (worker?.fail === fail) worker = null;
+    busy(false);
+    for (const job of jobs.values()) job.reject(error);
+    jobs.clear();
+  }
+  function listen() { clearTimeout(timer); timer = setTimeout(() => fail(new Error('Timed out')), PATIENCE); }
+  w.onmessage = ({ data }) => {
+    listen();
+    if (data.ready || data.progress) return;
+    if (data.working) { busy(true); return; }
+    busy(false);
+    const job = jobs.get(data.id);
+    jobs.delete(data.id);
+    if (!jobs.size) clearTimeout(timer);
+    if (data.error) { job?.reject(new Error(data.error)); fail(new Error(data.error)); } else job?.resolve(data.channels);
+  };
+  w.onerror = e => { e.preventDefault(); fail(new Error('No worker')); };
+  return worker;
 }
-async function quieter(loaded) {
-  const { buffer, offset } = loaded, rate = buffer.sampleRate, need = Math.ceil((offset + CLIPS[TRIES - 1] + 0.5) * rate);
-  try {
-    // If the page dies while this runs, the next visit starts with the original sound.
-    try { localStorage.setItem(BUSY, '1'); } catch { /* storage is blocked */ }
-    const w = await startWorker(), id = Math.random();
-    const left = buffer.getChannelData(0).slice(0, need), right = buffer.getChannelData(buffer.numberOfChannels - 1).slice(0, need);
-    const channels = await new Promise((resolve, reject) => { jobs.set(id, { resolve, reject }); w.postMessage({ id, left, right }, [left.buffer, right.buffer]); });
-    return { buffer: toBuffer(channels, rate), offset };
-  } catch { return { ...loaded, same: true }; }
-  finally { try { localStorage.removeItem(BUSY); } catch { /* storage is blocked */ } }
+
+async function withModel({ buffer, offset }) {
+  const rate = buffer.sampleRate, need = Math.ceil((offset + CLIPS[TRIES - 1] + 0.5) * rate), id = Math.random();
+  const left = buffer.getChannelData(0).slice(0, need), right = buffer.getChannelData(buffer.numberOfChannels - 1).slice(0, need);
+  const channels = await new Promise((resolve, reject) => { jobs.set(id, { resolve, reject }); startWorker().post({ id, left, right }, [left.buffer, right.buffer]); });
+  return { buffer: toBuffer(channels, rate), offset };
+}
+
+// Works on any device: singing is nearly always in the middle, so what both sides share is taken away, except for the bass.
+async function simply({ buffer, offset }) {
+  const rate = buffer.sampleRate, length = Math.min(buffer.length, Math.ceil((offset + CLIPS[TRIES - 1] + 0.5) * rate));
+  const l = buffer.getChannelData(0), r = buffer.getChannelData(buffer.numberOfChannels - 1);
+  let middle = 0, sides = 0;
+  for (let i = 0; i < length; i++) { middle += (l[i] + r[i]) ** 2; sides += (l[i] - r[i]) ** 2; }
+  const wide = sides > middle * 0.02, sound = new OfflineAudioContext(1, length, rate), from = sound.createBufferSource();
+  from.buffer = toBuffer([l.slice(0, length), r.slice(0, length)], rate);
+  const split = sound.createChannelSplitter(2);
+  const part = (gains, filters) => {
+    const sum = sound.createGain();
+    gains.forEach((value, side) => { const gain = sound.createGain(); gain.gain.value = value; split.connect(gain, side).connect(sum); });
+    filters.reduce((node, options) => node.connect(new BiquadFilterNode(sound, options)), sum).connect(sound.destination);
+  };
+  from.connect(split);
+  if (wide) { part([1, -1], []); part([0.5, 0.5], [{ type: 'lowpass', frequency: 130 }, { type: 'lowpass', frequency: 130 }]); }
+  // Recorded in mono: turn down the range voices are in.
+  else part([0.5, 0.5], [350, 900, 2300].map(frequency => ({ type: 'peaking', frequency, Q: 0.7, gain: -14 })));
+  from.start();
+  const data = (await sound.startRendering()).getChannelData(0);
+  let after = 0, top = 0;
+  for (const x of data) { after += x * x; top = Math.max(top, Math.abs(x)); }
+  const louder = Math.min(Math.sqrt(middle / 4 / (after || 1)), 4, 0.98 / (top || 1));
+  return { buffer: toBuffer([data.map(x => x * louder)], rate), offset, simple: true };
+}
+
+function quieter(loaded) {
+  if (noModel) return loaded.simple ??= simply(loaded);
+  return loaded.quiet ??= withModel(loaded).catch(() => { if (++modelFails > 1) noModel = true; delete loaded.quiet; return loaded.simple ??= simply(loaded); });
 }
 
 // The answer always plays as it was recorded.
@@ -332,9 +378,20 @@ async function loadAudio() {
     if (cache.size > 4) cache.delete(cache.keys().next().value);
   }
   try {
-    const loaded = await inSound(await cache.get(id), sound);
-    if (sound === 'quiet' && !loaded.same) removedOnce = true;
-    if (mine()) clip = loaded;
+    const loaded = await cache.get(id);
+    if (sound === 'original') { if (mine()) clip = loaded; }
+    else {
+      const best = quieter(loaded);
+      // The model needs a while the first time. Play the simple version until it is there.
+      const first = await Promise.race([best, new Promise(done => setTimeout(done, 3000))]) ?? await (loaded.simple ??= simply(loaded));
+      if (mine()) clip = first;
+      if (first.simple) best.then(function swap(better) {
+        if (!mine() || clip !== first) return;
+        if (source) return void setTimeout(swap, 300, better);
+        clip = better;
+        renderPlayer();
+      });
+    }
   } catch { if (mine()) failed = true; }
   if (mine()) renderPlayer();
 }
@@ -347,14 +404,20 @@ async function play() {
   if (failed) return loadAudio();
   if (source) return stop();
   if (!clip) return;
+  // Safari pauses the sound when the player switches to another app, and often can't wake it up again. A new one always works,
+  // but it has to be made right here, while the press counts as permission to play.
+  if (ctx && (tired || ctx.state !== 'running')) dropSound();
   if (!ctx) {
     // Keeps iPhones audible when the ringer switch is off.
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    ctx = new AudioContext();
+    const made = ctx = new AudioContext();
+    tired = false;
+    made.onstatechange = () => { if (ctx === made && source && made.state !== 'running') { tired = true; stop(); } };
   }
-  const asked = clip;
-  await ctx.resume();
-  if (clip !== asked || source) return;
+  const asked = clip, mine = ctx;
+  await Promise.race([mine.resume(), new Promise(done => setTimeout(done, 1500))]).catch(() => {});
+  if (clip !== asked || source || ctx !== mine) return;
+  if (mine.state !== 'running') { dropSound(); $('status').textContent = "The sound didn't start. Press play again."; return; }
   const length = Math.min(limit(), fullLength());
   const gain = ctx.createGain();
   source = ctx.createBufferSource();
@@ -366,22 +429,41 @@ async function play() {
   source.start(startedAt, clip.offset, length);
   // The clip ends right on its symbol, so leave that lit for a moment.
   source.onended = () => { stop(); follow(length); fading = setTimeout(follow, 700, -1); };
+  heardAt = { time: ctx.currentTime, at: performance.now() };
   renderPlayer();
   tick();
 }
+
+let tired = false, heardAt = null;
+function dropSound() {
+  const old = ctx;
+  stop();
+  ctx = null;
+  old?.close().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { tired = true; hiddenAt = Date.now(); return; }
+  if (source && ctx.state !== 'running') stop();
+  // The clip was still loading when the player left, and nothing came of it.
+  if (view === 'game' && round() && !clip && !failed && clipSound === 'original' && Date.now() - hiddenAt > 3000) { cache.delete(clipId); loadAudio(); }
+});
+let hiddenAt = 0;
 
 function stop() {
   if (!source) return;
   const old = source;
   source = null;
   old.onended = null;
-  old.stop();
+  try { old.stop(); } catch { /* its sound is already gone */ }
   cancelAnimationFrame(frame);
   follow(-1);
   if (round()) renderPlayer();
 }
 
 function tick() {
+  // The sound says it plays, but its clock stands still: let the button work again.
+  if (ctx.currentTime !== heardAt.time) heardAt = { time: ctx.currentTime, at: performance.now() };
+  else if (performance.now() - heardAt.at > 1500) { tired = true; return stop(); }
   const time = ctx.currentTime - startedAt - (ctx.outputLatency || 0);
   drawWave(Math.max(0, time));
   follow(time);
@@ -400,7 +482,7 @@ function follow(time) {
 }
 
 /* ---------- Waveform ----------
-   While guessing, each try gets an equal sixth so the 0.3 s clip is visible.
+   While guessing, each try gets an equal sixth so the first short clip is visible.
    Afterwards the last part covers the rest of the preview. */
 
 function barTimes() {
@@ -433,7 +515,7 @@ function drawWave(time = null) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
 
-  const key = `${clip ? clipId + clipSound : ''}|${round().done}|${level()}`;
+  const key = `${clip ? clipId + clipSound + !!clip.simple : ''}|${round().done}|${level()}`;
   if (peaks.key !== key) {
     const heard = clip ? limit() : 0;
     const bars = barTimes().map(t => ({ t, heard: t[1] <= heard + 1e-6 }));
@@ -494,12 +576,91 @@ function render() {
     return `<li class="done${i === latest ? ' new' : ''}"><i class="sq ${marks[i]}"></i><b>${guess === null ? 'Skipped' : esc(byId.get(guess)?.name ?? guess)}</b><span>${WORDS[marks[i]]}</span></li>`;
   }).join('');
   $('form').hidden = r.done;
+  $('facts').hidden = r.done;
+  renderFacts(answer);
+  renderHint(r, answer);
   const n = r.guesses.length;
   $('skip').textContent = n >= TRIES - 1 ? 'Give up' : `Skip, +${+(CLIPS[n + 1] - CLIPS[n]).toFixed(1)}s`;
   $('result').hidden = !r.done;
-  if (r.done) renderResult(r, answer, marks, left);
+  $('game').classList.toggle('done', r.done);
+  if (r.done) renderResult(r, answer);
   latest = -1;
   renderPlayer();
+}
+
+/* ---------- Help while guessing ----------
+   extras.js has a hint for the songs people know, and their YouTube video with its views on the day of the lookup. */
+
+const viewsOf = song => YOUTUBE[song.id]?.[1];
+const short = n => new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: n < 1e3 ? 3 : 2 }).format(n);
+const styleOf = song => song.genre ?? (!song.greek ? '' : bandOf.get('greek-rock').ids.includes(song.id) ? 'Greek rock' : bandOf.get('greek-entechna').ids.includes(song.id) ? 'Έντεχνα' : 'Greek');
+function renderFacts(song) {
+  const views = viewsOf(song);
+  // For Greek songs the store only knows the year of the album, which can be a later collection.
+  const facts = { year: song.greek ? `${song.year} album` : song.year, genre: styleOf(song), views: views && `${short(views)} YouTube views` };
+  const shown = Object.keys(FACTS).filter(key => showsFact(key) && facts[key]);
+  $('facts').innerHTML = `${shown.map(key => `<li>${esc(facts[key]).replace('YouTube ', '<span>YouTube </span>')}</li>`).join('')}<li class="edit"><button type="button" id="editFacts" aria-label="Choose the song info to show" title="Song info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/></svg></button></li>`;
+  $('editFacts').onclick = openFacts;
+}
+
+const FACTS = { year: 'Year', genre: 'Genre', views: 'YouTube views' };
+const showsFact = (key, band = state.band) => state.facts.bands[band]?.[key] ?? state.facts.all[key] ?? true;
+function openFacts() {
+  let everywhere = false;
+  openWindow('Song info');
+  const draw = () => {
+    const on = key => everywhere ? state.facts.all[key] ?? true : showsFact(key);
+    $('windowBody').innerHTML = `
+      <div class="switch"><button type="button" data-where="here" aria-pressed="${!everywhere}">Only here</button><button type="button" data-where="all" aria-pressed="${everywhere}">Everywhere</button></div>
+      <p>${everywhere ? 'For every artist, playlist and mix, including the ones you set separately.' : `Only when you play ${esc(bandName(state.band))}.`}</p>
+      ${Object.entries(FACTS).map(([key, name]) => `<button type="button" class="toggle" role="switch" data-fact="${key}" aria-checked="${on(key)}">${name}<i></i></button>`).join('')}`;
+  };
+  draw();
+  $('windowBody').onclick = e => {
+    const { where, fact } = e.target.closest('button')?.dataset ?? {};
+    if (!where && !fact) return;
+    if (where) everywhere = where === 'all';
+    else {
+      const { all, bands } = state.facts, value = e.target.closest('button').getAttribute('aria-checked') !== 'true';
+      if (everywhere) { all[fact] = value; for (const own of Object.values(bands)) delete own[fact]; }
+      else (bands[state.band] ??= {})[fact] = value;
+      save();
+      renderFacts(byId.get(round().id));
+    }
+    draw();
+    $('windowBody').querySelector(where ? `[data-where=${where}]` : `[data-fact=${fact}]`).focus();
+  };
+}
+
+// Songs without a written hint get a line of the lyrics that doesn't contain the title.
+async function hintFor(song) {
+  if (HINTS[song.id]) return `The title in other words: <b>${esc(HINTS[song.id])}</b>`;
+  const sound = s => song.greek ? greekSound(s) : s.toLowerCase(), title = sound(song.name).split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 3);
+  const lines = (await lyricsOf(song).catch(() => '')).split('\n').map(l => l.trim()).filter(l => l.length >= 15 && l.length <= 64 && !/^[[(♪*]|:$/.test(l) && !norm(l).includes(norm(song.name)) && !title.some(w => sound(l).includes(w)));
+  return lines.length ? `From the lyrics: <b>${esc(lines[Math.floor(dice(song.id)() * lines.length)])}</b>` : '';
+}
+async function renderHint(r, song) {
+  const area = $('hint');
+  area.hidden = r.done || r.guesses.length < TRIES - 1;
+  if (area.hidden) { area.innerHTML = ''; return; }
+  if (!r.hint) {
+    area.innerHTML = '<button type="button">Show a hint</button>';
+    area.firstElementChild.onclick = () => { r.hint = true; save(); renderHint(r, song); };
+    return;
+  }
+  if (area.dataset.song === song.id && area.querySelector('p')) return;
+  area.dataset.song = song.id;
+  area.innerHTML = '<p>Looking for a hint…</p>';
+  const hint = await hintFor(song);
+  if (round() === r && !r.done) area.innerHTML = `<p>${hint || 'No hint for this one, sorry.'}</p>`;
+}
+
+function renderStatus() {
+  const r = round();
+  $('status').textContent = failed ? "The clip didn't load. Check your connection and press play to try again."
+    : !clip ? 'Loading the clip…'
+    : r.done ? 'Play the whole preview'
+    : `Try ${r.guesses.length + 1} of ${TRIES}. You can hear ${seconds(CLIPS[level()])}.`;
 }
 
 function renderPlayer() {
@@ -509,43 +670,49 @@ function renderPlayer() {
   $('play').classList.toggle('on', !!source);
   $('play').setAttribute('aria-label', failed ? 'Try loading again' : source ? 'Stop' : 'Play clip');
   $('playIcon').setAttribute('d', source ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4l13 8-13 8z');
-  $('status').textContent = failed ? "The clip didn't load. Check your connection and press play to try again."
-    : !clip ? clipSound === 'quiet' ? removedOnce ? 'Taking the vocals out…' : 'Taking the vocals out. The first time needs a 22 MB download.' : 'Loading the clip…'
-    : clip.same && !r.done ? `Try ${r.guesses.length + 1} of ${TRIES}. The vocals couldn't be taken out, so it plays as recorded.`
-    : r.done ? 'Play the whole preview'
-    : `Try ${r.guesses.length + 1} of ${TRIES}. You can hear ${seconds(CLIPS[level()])}.`;
+  renderStatus();
   if (!source) drawWave();
 }
 
-function renderResult(r, song, marks, left) {
-  const n = r.guesses.length;
-  const verdict = !r.won ? 'Missed it.' : n === 1 ? 'Got it from 0.3 seconds.' : `Got it in ${n} tries.`;
+function renderResult(r, song) {
+  const n = r.guesses.length, video = YOUTUBE[song.id]?.[0];
+  const verdict = !r.won ? 'Missed it.' : n === 1 ? `Got it from ${seconds(CLIPS[0])}.` : `Got it in ${n} tries.`;
+  const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${performer(song)} ${song.name}`)}`;
   $('result').innerHTML = `
     <img src="${esc(song.art)}" alt="Cover of ${esc(song.album)}">
     <div><p class="verdict">${verdict}</p><h2>${esc(song.name)}</h2><p>${various() ? `${esc(performer(song))}<br>` : ''}${song.album === NON_ALBUM ? 'Non-album song' : esc(song.album)}, ${song.year}</p></div>
     <div class="extra">
+      <button class="solid" id="next">Next song</button>
       <div class="row">
-        <button class="solid" id="next">${left ? 'Next song' : 'Continue'}</button>
-        <button id="share">Copy result</button>
-        <a href="${`https://music.apple.com/${song.country ?? 'us'}/song/${song.track}`}" target="_blank" rel="noopener">Apple Music</a>
+        <button id="lyrics" disabled>Finish the lyrics</button>
+        ${video ? '<button id="watch">YouTube</button>' : `<a class="button" href="${search}" target="_blank" rel="noopener">YouTube</a>`}
+        <a class="button" href="https://music.apple.com/${song.country ?? 'us'}/song/${song.track}" target="_blank" rel="noopener">Apple Music</a>
       </div>
-      <p class="note">${left ? `${left} ${left === 1 ? 'song' : 'songs'} left before anything repeats.` : 'That was the last one.'}</p>
-    </div>
-    <section class="bonus" id="bonus" aria-label="Bonus round"></section>`;
-  renderBonus(r, song);
+    </div>`;
   $('next').onclick = () => deal(true);
-  $('share').onclick = async e => {
-    const icons = { right: '🟩', album: '🟨', artist: '🟦', wrong: '🟥', skip: '⬛' };
-    const grid = marks.map(m => icons[m]).join('') + '⬜'.repeat(TRIES - marks.length);
-    const site = location.protocol === 'https:' ? `\n${location.origin}${location.pathname}` : '';
-    try {
-      await navigator.clipboard.writeText(`Song Guesser, ${bandName(state.band)}${r.sound === 'quiet' ? ' (instrumental)' : ''}\n${grid} ${r.won ? n : 'X'}/${TRIES}${site}`);
-      e.target.textContent = 'Copied';
-    } catch { e.target.textContent = "Couldn't copy"; }
-  };
+  const lyrics = $('lyrics');
+  lyrics.onclick = () => { openWindow('Finish the lyrics'); renderBonus(r, song); };
+  // Only offered when the lyrics are there.
+  if (!r.bonus) questionFor(song).then(q => { lyrics.disabled = false; lyrics.hidden = !q; });
+  if (video) $('watch').onclick = () => openVideo(video, song);
 }
 
-/* ---------- Bonus round ----------
+// The lyrics and the video open in a window of their own.
+function openWindow(title, wide = false) {
+  stop();
+  $('windowTitle').textContent = title;
+  $('windowBody').innerHTML = '';
+  $('window').classList.toggle('wide', wide);
+  $('window').showModal();
+}
+function openVideo(id, song) {
+  openWindow(song.name, true);
+  $('windowBody').innerHTML = `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="YouTube video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+}
+// Emptied on closing, so a video doesn't play on.
+$('window').addEventListener('close', () => { $('windowBody').innerHTML = ''; $('windowBody').onclick = null; });
+
+/* ---------- Finish the lyrics ----------
    One line of the song, and four to choose the next one from. Lyrics are fetched when needed and never saved. */
 
 const questions = new Map();
@@ -584,28 +751,19 @@ function lyricQuestion(song, lyrics) {
   if (others.length < 3) return null;
   return { title: 'Which line comes next?', ask, right, choices: shuffle([right, ...shuffle(others, roll).slice(0, 3)], roll) };
 }
-function yearQuestion(song) {
-  const roll = dice(song.id), year = +song.year, last = Math.max(LATEST, year);
-  const near = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6].map(d => year + d).filter(y => y <= last);
-  const choices = [year, ...shuffle(near, roll).slice(0, 3)].sort((a, b) => a - b).map(String);
-  return { title: 'Which year is this version from?', right: String(year), choices };
-}
 function questionFor(song) {
-  if (!questions.has(song.id)) questions.set(song.id, lyricsOf(song).then(lyrics => lyricQuestion(song, lyrics)).catch(() => null).then(q => q ?? (song.greek ? null : yearQuestion(song))));
+  if (!questions.has(song.id)) questions.set(song.id, lyricsOf(song).then(lyrics => lyricQuestion(song, lyrics)).catch(() => { questions.delete(song.id); return null; }));
   return questions.get(song.id);
 }
 
 const bonusScore = () => `${state.bonus.right} right out of ${state.bonus.total} so far.`;
 async function renderBonus(r, song) {
-  const area = $('bonus');
-  if (r.bonus) { area.innerHTML = `<h3>Bonus round</h3><p>${r.bonus === 'right' ? 'You got it.' : 'Not this time.'} ${bonusScore()}</p>`; return; }
-  area.innerHTML = '<h3>Bonus round</h3><p>Loading a question…</p>';
+  const area = document.createElement('div');
+  $('windowBody').replaceChildren(area);
   const q = await questionFor(song);
-  if (!area.isConnected || r.bonus) return;
-  // The year isn't reliable for Greek songs, so without lyrics there is nothing fair to ask.
-  if (!q) { area.innerHTML = '<h3>Bonus round</h3><p>No lyrics found for this one, so no bonus this time.</p>'; return; }
-  area.innerHTML = `<h3>Bonus round: ${q.ask ? 'continue the lyrics' : 'name the year'}</h3>${q.ask ? `<blockquote>${esc(q.ask)}</blockquote>` : ''}<p>${q.title}</p>
-    <div class="answers${q.ask ? '' : ' short'}">${q.choices.map((c, i) => `<button data-i="${i}">${esc(c)}</button>`).join('')}</div>`;
+  if (!q || !area.isConnected || r.bonus) return;
+  area.innerHTML = `<blockquote>${esc(q.ask)}</blockquote><p>${q.title}</p>
+    <div class="answers">${q.choices.map((c, i) => `<button data-i="${i}">${esc(c)}</button>`).join('')}</div>`;
   area.querySelector('.answers').onclick = e => {
     const button = e.target.closest('button');
     if (!button || r.bonus) return;
@@ -614,12 +772,13 @@ async function renderBonus(r, song) {
     state.bonus.total++;
     if (won) state.bonus.right++;
     save();
+    if (round() === r) renderResult(r, song);
     for (const b of area.querySelectorAll('.answers button')) {
       b.disabled = true;
       if (q.choices[b.dataset.i] === q.right) b.className = 'right'; else if (b === button) b.className = 'wrong';
     }
     area.insertAdjacentHTML('beforeend', `<p class="score" role="status">${won ? 'You got it.' : 'Not this time.'} ${bonusScore()}</p><button class="solid">Next song</button>`);
-    area.lastElementChild.onclick = () => { deal(true); scrollTo({ top: 0, behavior: 'smooth' }); };
+    area.lastElementChild.onclick = () => { $('window').close(); deal(true); scrollTo({ top: 0, behavior: 'smooth' }); };
   };
 }
 
@@ -661,7 +820,7 @@ const allOf = band => new Set([...pool(band).ids, ...SONGS.filter(s => s.artist 
 // Clears played songs, rounds and stats for one band, or for everything.
 async function wipe(band) {
   const everything = band === 'everything', name = everything ? '' : bandName(band);
-  const text = everything ? 'Every song you played, your stats and your bonus score are deleted.'
+  const text = everything ? 'Every song you played, your stats and your lyrics score are deleted.'
     : `The songs you played from ${name} and their stats are deleted, also where they count in other playlists and mixes.`;
   if (!await ask(everything ? 'Reset all progress?' : `Reset ${name}?`, `${text}${typeof account !== 'undefined' && account.user ? ' This also applies to your other devices.' : ''} This can't be undone.`, 'Reset')) return;
   stop();
@@ -761,11 +920,11 @@ function renderStats() {
       ${number(log.length, log.length === 1 ? 'round' : 'rounds')}
       ${number(`${share(wins.length, log.length)}%`, 'guessed right')}
       ${number(wins.length ? (wins.reduce((sum, x) => sum + x.r, 0) / wins.length).toFixed(1) : '-', 'tries on average')}
-      ${number(dist[0][1], 'from 0.3 seconds')}
+      ${number(dist[0][1], 'on the first try')}
       ${number(run.now, 'right in a row')}
       ${number(run.best, 'longest run')}
       ${number(`${done}/${songs.length}`, 'songs played')}
-      ${everything ? number(state.bonus.total ? `${share(state.bonus.right, state.bonus.total)}%` : '-', 'bonus rounds right') : ''}
+      ${everything ? number(state.bonus.total ? `${share(state.bonus.right, state.bonus.total)}%` : '-', 'lyrics finished right') : ''}
     </div>
     <div class="panels">
       <section><h3>How many tries</h3><div class="dist">${dist.map(([n, c]) => `<div>${n ? `Try ${n}` : 'Missed'}<i${c ? ` style="width:${c / most * 100}%"` : ' class="zero"'}>${c}</i></div>`).join('')}</div></section>
@@ -937,6 +1096,7 @@ function take(guess) {
   closeSearch();
   save();
   render();
+  if (r.done) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); // the answer is at the top
   if (r.done && clipSound !== soundNow()) loadAudio();
 }
 
