@@ -40,7 +40,7 @@ const bandOf = new Map([...BANDS, ALL_GREEK].map(b => [b.id, b]));
 const bandName = id => bandOf.get(id).name;
 // Every artist has a choice of popular or all songs. These two start with all of them.
 const WHOLE = [FIRST, 'bts'];
-const hasChoice = id => bandOf.get(id)?.kind === 'artist';
+const hasChoice = id => bandOf.get(id)?.kind === 'artist' && SONGS.some(s => s.artist === id && !s.popular);
 const playsAll = id => state.all[id] ?? WHOLE.includes(id);
 let accent = LOOK[MIXED].accent;
 const performer = song => song.by ?? bandName(song.artist);

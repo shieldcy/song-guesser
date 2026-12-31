@@ -85,6 +85,31 @@ const STORE = [
   { id: 'dimitris-mitropanos', name: 'Δημήτρης Μητροπάνος', from: 130038065, greek: 1 },
   { id: 'notis-sfakianakis', name: 'Νότης Σφακιανάκης', from: 26393935, greek: 1 },
   { id: 'paschalis-terzis', name: 'Πασχάλης Τερζής', from: 18794922, cover: 'Sta Ipogia', greek: 1 },
+  // Only their well-known songs, by track id. `since`: earlier years in the store are wrong.
+  { id: 'stavento', name: 'Stavento', from: 99312685, greek: 1,
+    known: [1569601300, 1778053863, 1442831924, 1442296943, 1442297039, 1626461996, 1812850086, 1442297029, 1355772259, 713683883, 1442297048, 1684464067, 969302763, 1520363023, 1442296958, 1442296953, 1444885430, 1013138762, 1741347791, 1442226323, 1013138210, 1487480037, 1442831943, 1442297026, 1442297036, 1554317502, 1580796790, 1442297398, 1442297274, 1442297266] },
+  { id: 'natasa-theodoridou', name: 'Νατάσα Θεοδωρίδου', from: 26388376, greek: 1, since: 1997,
+    known: [308187753, 254405857, 308187448, 406187332, 254405818, 308187888, 308187876, 308187585, 308187839, 308187829, 308187539, 268967815, 308187915, 308187599, 406187330, 308187946, 1470241635, 308187901, 308187949, 308187827, 254406301, 268967882, 308187970, 1649307038, 1683519565, 268424680, 308187947, 1607669931, 1444595309, 1606587830] },
+  { id: 'pantelis-pantelidis', name: 'Παντελής Παντελίδης', from: 595731909, cover: 'Alkoolikes I Nihtes', greek: 1,
+    known: [716261841, 1446446439, 715829591, 1386133617, 1443366223, 1446446440, 1443657600, 1446446667, 749715664, 1443366082, 1442224383, 1446446660, 1442225299, 1446446663, 1442224749, 1444029611, 1446446655, 1443365857, 1442225039, 1442225050, 1443366238, 1443366100, 1443657949, 1442225275, 1442224893, 1444029638, 1442224880, 1443657962, 1444029185, 1443366229, 1444029168] },
+  { id: 'giorgos-mazonakis', name: 'Γιώργος Μαζωνάκης', from: 56904265, greek: 1,
+    known: [1458712778, 1380171965, 1438885068, 1458712605, 1458712615, 1842557280, 1458712781, 1628086271, 1458712771, 1607658723, 1690754666, 1607658720, 1880788216, 1607658722, 1607673581, 1607673478, 1607666742, 1458712784, 1607673477, 1842433660, 1842509036, 1607673582, 1660541336, 1607666750, 1607666741, 1607662263, 1842433661, 1607662265, 1842508785, 1842508829, 1842558472, 1607658715, 1607664424] },
+  { id: 'nikos-makropoulos', name: 'Νίκος Μακρόπουλος', from: 56905617, greek: 1,
+    known: [630314021, 252117678, 1436735806, 1600758656, 252117795, 1380815030, 252117558, 1482906634, 1189933718, 252119014, 1189551861, 587454356, 665056013, 1467018656, 1189561957, 1842575286, 1848935550, 252118803, 1189199320, 252119089, 1743687354, 1189570424, 1648148076, 252118366, 1189570450, 1189199239, 1505996573, 1563749083, 1380814132, 252119158, 1790717693, 1790717697] },
+  { id: 'sakis-rouvas', name: 'Σάκης Ρουβάς', from: 18334485, greek: 1,
+    known: [720227189, 1467764077, 713945282, 1325113512, 723977592, 713945357, 1567600361, 723977595, 715693360, 724799226, 713945280, 724063668, 716035553, 713945284, 1442972320, 331488301, 1443308728, 1397824809, 1442906751, 724799233, 715581660, 1443308732, 723977625, 1549208919, 715854472, 720227135, 1499123684, 1567600365, 720227116, 1508282476, 1567600366, 1443308727, 1842484459, 1842521150] },
+  { id: 'konstantinos-argiros', name: 'Κωνσταντίνος Αργυρός', from: 284355490, greek: 1,
+    known: [1751677904, 1892489946, 284355496, 284355497, 6852796049, 1842527639, 284355512, 969302780, 1842527651, 284355511, 1892489952, 1607664169, 1842508298, 1842481331, 1842474342, 1842527647, 1842527369, 1892490444, 1842527371, 1842527368, 1842508299, 1842474525, 6852871895, 6773520298, 6852781550, 1842530540, 6852796306, 6852796255, 6852872146, 1842559642, 6852871677, 6852796292, 6852796232, 6852796405, 6791296117] },
+  { id: 'despina-vandi', name: 'Δέσποινα Βανδή', from: 15149102, greek: 1,
+    known: [714024944, 1606586036, 724069905, 1606594576, 724069879, 724069816, 714025037, 1606586115, 1442325770, 1607663253, 1443280725, 1606586040, 1606586033, 1443079520, 1606596839, 1607659762, 1868954422, 1606586030, 1479722141, 1606586042, 1444430480, 1606586107, 713418832, 1442325584, 1607659755, 724069898, 713418819, 724069866, 724070175, 724070132, 1606586044, 1606586032, 1479720678, 713418843, 1606594577] },
+  { id: 'anna-vissi', name: 'Άννα Βίσση', from: 15078078, greek: 1,
+    known: [299621765, 261203598, 299621816, 299621735, 533809529, 259210241, 268452389, 489238480, 331486926, 261203543, 268434125, 339411576, 259209726, 268434320, 287012584, 331504302, 268452820, 268434129, 261203681, 261203618, 298574876, 331504325, 268452258, 331488239, 278147149, 268433998, 331504046, 261203229, 331504028, 268452619, 259210852, 331488125, 380648623, 380648627, 859243976, 259210787] },
+  { id: 'nikos-oikonomopoulos', name: 'Νίκος Οικονομόπουλος', from: 1418549697, cover: 'Isitirio Ena', greek: 1,
+    known: [1467199939, 1714622056, 1437114148, 1481492739, 1450174596, 1778170251, 1401347135, 1629401174, 1653405186, 1408999814, 714305751, 1611557849, 1408999397, 1747923440, 1684548772, 1442210180, 1606587891, 1443342743, 1606593516, 714305747, 1853009348, 1811849413, 1606588636, 1853009570, 1443342871, 714306935, 714305829, 1443886400, 1442209989, 1442255981, 714305767, 714305773] },
+  { id: 'michalis-hatzigiannis', name: 'Μιχάλης Χατζηγιάννης', from: 68150858, greek: 1,
+    known: [1842412273, 1606588154, 1716583143, 1606588785, 1700697777, 1668871986, 1606588123, 1842471512, 1842411662, 1842474586, 1842575059, 1842471517, 1842413056, 1842413044, 1842413043, 1842533367, 1842412261, 1842411447, 1842575044, 1842412281, 1608333871, 1842412806, 1842506469, 1842471763, 1842411444, 1842412278, 1842574479, 1842413046, 1842412264, 1842411661, 1842603531, 1842575065, 1842412648, 1842412265] },
+  { id: 'nikos-xilouris', name: 'Νίκος Ξυλούρης', from: 66323455, greek: 1,
+    known: [1536595849, 1437594184, 1536596981, 713970829, 1536596463, 1536595837, 1438010230, 1536596656, 713688406, 713688444, 1437594188, 1536597277, 1437595280, 1437595283, 713970735, 1536596661, 1415810071, 1415809425, 713688447, 713688408, 1536597000, 1536595841, 1536596254, 1415810845, 1415809643, 1536596654, 1536595836, 1415810062, 1366213196, 1438010393, 1415810852, 1443086052, 1415770648] },
 ];
 const POPULAR_GREEK = 35;
 
@@ -238,30 +263,41 @@ const KEPT = {
   'u2/pride-in-the-name-of-love': 'alternative-rock/u2-pride-in-the-name-of-love',
   'snow-patrol/chasing-cars': 'alternative-rock/snow-patrol-chasing-cars',
   'snow-patrol/all': 'alternative-rock/snow-patrol-all',
+  'nikos-oikonomopoulos/gia-kapio-logo': 'greek/nikos-oikonomopoulos-gia-kapio-logo',
+  'despina-vandi/sta-dosa-ola': 'greek/despina-vandi-sta-dosa-ola',
+  'michalis-hatzigiannis/den-echo-chrono': 'greek/michalis-hatzigiannis-den-echo-chrono',
+  'michalis-hatzigiannis/ola-i-tipota': 'greek/michalis-hatzigiannis-ola-i-tipota',
+  'michalis-hatzigiannis/to-party': 'greek/michalis-hatzigiannis-party-unplugged',
+  'michalis-hatzigiannis/monos-mou': 'greek/michalis-hatzigiannis-monos-mou',
+  'michalis-hatzigiannis/na-eisai-ekei': 'greek/michalis-hatzigiannis-eleana-vrachali-na-eisai-ekei',
 };
 const recordings = [];
-for (const { id: artist, name: performer, from, greek, cover } of STORE) {
+for (const { id: artist, name: performer, from, greek, cover, known, since = 0 } of STORE) {
   const country = greek ? 'gr' : 'us', byKey = new Map();
   const found = (await lookup(`id=${from}&entity=song&limit=200&country=${country}`)).filter(t => t.previewUrl && t.releaseDate && t.trackTimeMillis >= SHORT);
   for (const t of found) {
-    const title = plainTitle(t);
+    let title = plainTitle(t);
+    if (known && /^[^a-zα-ω]{5,}$/.test(title)) title = title.toLowerCase().replace(/(^|[\s(-])\p{L}/gu, c => c.toUpperCase());
+    const year = t.releaseDate.slice(0, 4);
     const sound = greek ? greekSound(title).replace(/\bden\b/g, 'de').replace(/ /g, '') : key(title);
     if (!sound || /karaoke|medley|instrumental|apospasma|sped up|a ?cappella|\[poem\]/i.test(t.trackName)) continue;
     const entry = byKey.get(sound), plain = !ALTERED.test(`${t.trackName} ${t.collectionName}`);
-    if (!entry) byKey.set(sound, { t, title, plain });
+    if (!entry) byKey.set(sound, { t, title, plain, year, ids: [t.trackId] });
     else {
+      entry.ids.push(t.trackId);
+      if (known && year >= since && (year < entry.year || entry.year < since)) entry.year = year;
       if (plain && !entry.plain) Object.assign(entry, { t, plain });
       if (/[α-ω]/i.test(title) && !/[α-ω]/i.test(entry.title)) entry.title = title;
     }
   }
   // A duet is in the lists of both singers. It is kept once, under the first of them.
-  const own = [...byKey].filter(([sound, { t }]) => !recordings.some(o => o.track === t.trackId || (o.sound === sound && Math.abs(o.length - t.trackTimeMillis) < 1500)));
+  const own = [...byKey].filter(([sound, { t, ids }]) => (!known || ids.some(id => known.includes(id))) && !recordings.some(o => o.track === t.trackId || (o.sound === sound && Math.abs(o.length - t.trackTimeMillis) < 1500)));
   for (const [sound, { t }] of own) recordings.push({ sound, track: t.trackId, length: t.trackTimeMillis });
-  own.forEach(([, { t, title }], i) => songs.push({
-    id: KEPT[`${artist}/${slug(latin(title))}`] ?? `${artist}/${slug(latin(title))}`, artist, name: title, album: clean(t.collectionName).replace(/ - (Single|EP)$/, ''), year: t.releaseDate.slice(0, 4),
-    track: t.trackId, genre: greek ? undefined : genreOf(t), url: t.previewUrl, ...(greek && { country, greek, ...(i < POPULAR_GREEK && { popular: 1 }) }), art: t.artworkUrl100.replace('100x100', '400x400'),
+  own.forEach(([, { t, title, year }], i) => songs.push({
+    id: KEPT[`${artist}/${slug(latin(title))}`] ?? `${artist}/${slug(latin(title))}`, artist, name: title, album: clean(t.collectionName).replace(/ - (Single|EP)$/, ''), year: known ? year : t.releaseDate.slice(0, 4),
+    track: t.trackId, genre: greek ? undefined : genreOf(t), url: t.previewUrl, ...(greek && { country, greek, ...((known || i < POPULAR_GREEK) && { popular: 1 }) }), art: t.artworkUrl100.replace('100x100', '400x400'),
   }));
-  ARTISTS.push({ id: artist, name: performer, greek, cover, written: greek && found.find(t => t.artistId === from)?.artistName });
+  ARTISTS.push({ id: artist, name: performer, greek, cover, written: greek && found.filter(t => t.artistId === from).map(t => t.artistName).sort((a, b) => a.length - b.length)[0] });
   console.log(performer, songs.filter(s => s.artist === artist).length);
 }
 

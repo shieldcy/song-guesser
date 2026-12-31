@@ -30,6 +30,19 @@ const LOOK = {
   'dimitris-mitropanos': { accent: '#e0556a', glow: '#3f6a4c', motif: 'rose' },   // Ρόζα
   'notis-sfakianakis': { accent: '#d59a5a', glow: '#5f7fb0', motif: 'bird' },     // Ο αετός
   'paschalis-terzis': { accent: '#8fb0cc', glow: '#5a5f86', motif: 'rain' },      // Παλιόκαιρος
+  'stavento': { accent: '#6fc7d9', glow: '#4a6a9c', motif: 'wind' },              // The name is Italian for wind
+  'natasa-theodoridou': { accent: '#dcd6f0', glow: '#6a5aa0', motif: 'fullmoon' }, // Φεγγάρι
+  'pantelis-pantelidis': { accent: '#dba24e', glow: '#6a3f2c', motif: 'glass' },  // Αλκοολικές οι νύχτες
+  'giorgos-mazonakis': { accent: '#d9585a', glow: '#3f6a50', motif: 'dress' },    // Το Gucci φόρεμα
+  'nikos-makropoulos': { accent: '#9fb8d8', glow: '#54506e', motif: 'clock' },    // Πήγε 11
+  'sakis-rouvas': { accent: '#6f9cf0', glow: '#8a4a7c', motif: 'mic' },           // Shake It
+  'konstantinos-argiros': { accent: '#e3c27a', glow: '#4a7aa8', motif: 'bell' },  // Καμπάνες
+  'despina-vandi': { accent: '#e59ad0', glow: '#5a4aa0', motif: 'nightflower' },  // Νυχτολούλουδο
+  'anna-vissi': { accent: '#ef6a5a', glow: '#8a3a5c', motif: 'rails' },           // Τρένο
+  'nikos-oikonomopoulos': { accent: '#7fcfa8', glow: '#3f6a7c', motif: 'ticket' }, // Εισιτήριο ένα
+  'michalis-hatzigiannis': { accent: '#d6a27c', glow: '#5a7a9c', motif: 'cup' },  // Βάλε ένα καφέ
+  'nikos-xilouris': { accent: '#c98f56', glow: '#3f6a8a', motif: 'lyra' },        // The Cretan lyra
+  'greek-loved': { accent: '#ee8a8a', glow: '#5a6aa8', motif: 'heart' },
   'greek-entechna': { accent: '#d9a866', glow: '#4f7a9c', motif: 'bouzouki' },
   'greek-ballads': { accent: '#eab07a', glow: '#8a4a6c', motif: 'candle' },
   'greek-rock': { accent: '#79b0ea', glow: '#a0483c', motif: 'guitar' },
@@ -78,6 +91,9 @@ const SHAPES = {
   heart: 'M20 36C8 28 3 21 3 14A9 9 0 0 1 20 10 9 9 0 0 1 37 14C37 21 32 28 20 36z',
   seven: 'M5 5H35V11L22 36H13L25 13H5z',
   bolt: 'M23 3L7 23H18L15 37 33 16H21z',
+  glass: 'M8 4H32L28.5 36H11.5z',
+  dress: 'M14 3L16 9Q20 12 24 9L26 3 29 13 24.5 20 35 37H5L15.5 20 11 13z',
+  bell: 'M20 4C12 4 10 11 10 18 10 25 8 28 5 31H35C32 28 30 25 30 18 30 11 28 4 20 4z',
   star: `M${times(10, k => `${k ? 'L' : ''}${at(k % 2 ? 8.5 : 18.5, k / 10, 20, 21)}`)}z`,
 };
 document.querySelector('#shapes').innerHTML = Object.entries(SHAPES).map(([id, d]) => `<clipPath id="${id}"><path d="${d}"/></clipPath>`).join('');
@@ -130,6 +146,18 @@ const MOTIFS = {
   waves: i => ring(18) + `<g clip-path="url(#disc)">${line(times(i + 1, k => `M0 ${(20 + (k - i / 2) * 5.400).toFixed(1)}q5-5 10 0t10 0 10 0 10 0`))}</g>`,
   spark: i => times(i + 1, k => { const [x, y, r] = [[17, 21, 13], [33, 8, 6], [34, 32, 5], [6, 6, 4.500], [5, 35, 4], [36, 20, 3.500]][k], s = r * 0.18; return line(`M${x} ${y - r}Q${x + s} ${y - s} ${x + r} ${y}Q${x + s} ${y + s} ${x} ${y + r}Q${x - s} ${y + s} ${x - r} ${y}Q${x - s} ${y - s} ${x} ${y - r}z`); }),
   bolt: i => filled('bolt', i),
+  glass: i => filled('glass', i),
+  dress: i => filled('dress', i),
+  bell: i => line(SHAPES.bell) + `<g clip-path="url(#bell)">${line(times(i, k => `M0 ${26.5 - k * 4.3}h40`))}</g>` + dot(2.4, 20, 36),
+  wind: i => line(['M3 20H26A5 5 0 1 0 21 15', 'M3 26H31A5 5 0 1 1 26 31', 'M3 14H12A4.5 4.5 0 1 0 7.5 9.5', 'M3 32H19', 'M9 38H23', 'M23 5H36'].slice(0, i + 1).join('')),
+  fullmoon: i => ring(18) + times(i + 1, k => ring(...[[5, 14, 14], [3.5, 27, 23], [2.5, 26, 11], [3, 15, 28], [1.5, 20, 20], [1.5, 24, 32]][k])),
+  clock: i => ring(18) + line(`M20 20V9M20 20L${at(8, (i + 7) / 12)}` + times(i + 1, k => `M${at(14.5, k / 6)}L${at(17, k / 6)}`)),
+  mic: i => ring(9, 20, 13) + line('M8 14A12 12 0 0 0 32 14M20 26V36M13 36H27' + times(i, k => { const y = 7 + k * 3, half = Math.sqrt(81 - (y - 13) ** 2); return `M${(20 - half).toFixed(1)} ${y}h${(half * 2).toFixed(1)}`; })),
+  nightflower: i => times(i + 1, k => `<g transform="rotate(${k * 60} 20 20)">${line('M20 17C13 13 15 6 20 2 25 6 27 13 20 17z')}</g>`) + dot(2.4, 20, 20),
+  rails: i => line('M16 3L6 37M24 3L34 37' + times(i + 1, k => { const y = [35, 29, 23.5, 18, 13, 8.5][k], half = 6 + (y - 3) * 0.3; return `M${(20 - half).toFixed(1)} ${y}h${(half * 2).toFixed(1)}`; })),
+  ticket: i => line('M3 10H37V16.5A3.5 3.5 0 0 0 37 23.5V30H3V23.5A3.5 3.5 0 0 0 3 16.5zM28 13v3M28 19v3M28 25v3' + times(i + 1, k => `M${9 + k * 3} 15v10`)),
+  cup: i => line('M5 17H29V26A9 9 0 0 1 20 35H14A9 9 0 0 1 5 26zM29 20H31A4 4 0 0 1 31 28H29' + times(i + 1, k => `M${11 + k % 3 * 6} ${k < 3 ? '13q-2-2.5 0-5' : '8q2-2.5 0-5'}`)),
+  lyra: i => line('M18 15V4H22V15M15 7H25M18 15C9 17 7 25 9 31 11 36 16 37 20 37 24 37 29 36 31 31 33 25 31 17 22 15' + times(Math.min(i + 1, 3), k => `M${17.5 + k * 2.5} 18V32`)) + (i > 2 ? line('M13 24q-1.5 2.5 0 5') : '') + (i > 3 ? line('M27 24q1.5 2.5 0 5') : '') + (i > 4 ? line('M4 21L36 13') : ''),
   bubbles: i => times(i + 1, k => ring(...[[10, 15, 24], [6, 31, 12], [4, 32, 31], [3.500, 13, 7], [2, 22, 5], [2, 24, 37]][k])),
 };
 const glyph = (id, i) => `<svg class="glyph" viewBox="0 0 40 40" aria-hidden="true">${MOTIFS[lookOf(id).motif](i)}</svg>`;
